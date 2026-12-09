@@ -40,7 +40,7 @@ class Macros(val c: Context) {
         c.abort(
           c.enclosingPosition,
           s"Multiple methods named 'main' found in ${weakTypeOf[B].typeSymbol.fullName}. " +
-          "Please annotate one with @mainargs.main to select it as the entrypoint."
+            "Please annotate one with @mainargs.main to select it as the entrypoint."
         )
       } else Seq.empty
     }
@@ -128,7 +128,7 @@ class Macros(val c: Context) {
 
     val defaults = for ((arg0, i) <- flattenedArgLists.zipWithIndex) yield {
       val arg = TermName(c.freshName())
-      hasDefault(i) match{
+      hasDefault(i) match {
         case None => q"_root_.scala.None"
         case Some(defaultName) =>
           q"_root_.scala.Some[$curCls => ${arg0.info}](($arg: $curCls) => $arg.${newTermName(defaultName)}: ${arg0.info})"
