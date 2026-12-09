@@ -76,7 +76,7 @@ trait MainArgsPublishModule
 def scalaMajor(scalaVersion: String) = if (scalaVersion.startsWith("3.")) "3" else "2"
 
 trait CommonTestModule extends ScalaModule with TestModule.Utest {
-  def mvnDeps = Seq(mvn"com.lihaoyi::utest::0.8.3")
+  def mvnDeps = Seq(mvn"com.lihaoyi::utest::0.8.9")
 }
 
 object mainargs extends Module {
