@@ -69,7 +69,7 @@ trait MainArgsPublishModule
       ).filter(_ => !scalaVersion().startsWith("3."))
 
   def mvnDeps = Seq(
-    mvn"org.scala-lang.modules::scala-collection-compat::2.12.0"
+    mvn"org.scala-lang.modules::scala-collection-compat::2.14.0"
   )
 }
 
