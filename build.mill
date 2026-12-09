@@ -89,7 +89,7 @@ object mainargs extends Module {
 
   object js extends Cross[JSMainArgsModule](scalaVersions)
   trait JSMainArgsModule extends MainArgsPublishModule with ScalaJSModule {
-    def scalaJSVersion = "1.12.0"
+    def scalaJSVersion = "1.23.0"
     object test extends ScalaJSTests with CommonTestModule
   }
 
