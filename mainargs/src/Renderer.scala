@@ -123,11 +123,7 @@ object Renderer {
               nameMapper
             )
 
-        normalizeNewlines(
-          s"""Available subcommands:
-             |
-             |${methods.mkString(newLine)}""".stripMargin
-        )
+        normalizeNewlines("Available subcommands:\n\n" + methods.mkString(newLine))
     }
   }
 
@@ -186,8 +182,8 @@ object Renderer {
       case Some(d) => newLine + leftIndentStr + softWrap(d, leftIndent, totalWidth)
       case None => ""
     }
-    s"""$leftIndentStr${customName.getOrElse(main.name(nameMapper))}$mainDocSuffix
-       |${argStrings.map(_ + newLine).mkString}""".stripMargin
+    s"$leftIndentStr${customName.getOrElse(main.name(nameMapper))}$mainDocSuffix\n" +
+      argStrings.map(_ + newLine).mkString
   }
 
   @deprecated("Use other overload instead", "mainargs after 0.3.0")
@@ -233,28 +229,31 @@ object Renderer {
   )
 
   def softWrap(s: String, leftOffset: Int, maxWidth: Int) = {
-    if (s.isEmpty) s
-    else {
-      val oneLine = s.linesIterator.mkString(" ").split(' ').filter(_.nonEmpty)
-
-      lazy val indent = " " * leftOffset
-
-      val output = new StringBuilder(oneLine.head)
-      var currentLineWidth = oneLine.head.length
-      for (chunk <- oneLine.tail) {
-        val addedWidth = currentLineWidth + chunk.length + 1
-        if (addedWidth > maxWidth) {
-          output.append(newLine + indent)
-          output.append(chunk)
-          currentLineWidth = chunk.length
-        } else {
-          currentLineWidth = addedWidth
-          output.append(' ')
-          output.append(chunk)
+    val output = new StringBuilder
+    lazy val indent = " " * leftOffset
+    for ((line, index) <- s.linesIterator.zipWithIndex) {
+      if (index > 0) output.append(newLine)
+      val leading = line.takeWhile(c => c == ' ' || c == '\t')
+      val words = line.drop(leading.length).split(' ').filter(_.nonEmpty)
+      if (words.nonEmpty) {
+        // The caller has already placed the first line in the documentation column.
+        if (index > 0) output.append(indent)
+        output.append(leading).append(words.head)
+        var width = leading.length + words.head.length
+        for (word <- words.tail) {
+          if (width + 1 + word.length > maxWidth) {
+            output.append(newLine).append(indent).append(leading)
+            width = leading.length
+          } else {
+            output.append(' ')
+            width += 1
+          }
+          output.append(word)
+          width += word.length
         }
       }
-      output.mkString
     }
+    output.mkString
   }
 
   def pluralize(s: String, n: Int) = if (n == 1) s else s + "s"
@@ -369,8 +368,7 @@ object Renderer {
         }
 
         Renderer.normalizeNewlines(
-          s"""$missingStr$unknownStr$duplicateStr$incompleteStr${expectedMsg()}
-             |""".stripMargin
+          s"$missingStr$unknownStr$duplicateStr$incompleteStr${expectedMsg()}\n"
         )
 
       case Result.Failure.InvalidArguments(x) =>
@@ -386,9 +384,7 @@ object Renderer {
         }
 
         Renderer.normalizeNewlines(
-          s"""${thingies.mkString(Renderer.newLine)}
-             |${expectedMsg()}
-          """.stripMargin
+          s"${thingies.mkString(Renderer.newLine)}\n${expectedMsg()}\n"
         )
     }
   }
